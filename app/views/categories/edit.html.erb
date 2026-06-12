@@ -1,0 +1,15 @@
+<!-- app/views/categories/edit.html.erb -->
+<div class="form-page">
+  <h1>Edit Category</h1>
+  <%= form_with model: @category, local: true, class: "auth-form" do |f| %>
+    <% if @category.errors.any? %>
+      <div class="error-box"><%= @category.errors.full_messages.first %></div>
+    <% end %>
+    <div class="form-group">
+      <%= f.label :name %>
+      <%= f.text_field :name %>
+    </div>
+    <%= f.submit "Update", class: "btn-primary" %>
+    <%= link_to "Cancel", categories_path, class: "btn-secondary" %>
+  <% end %>
+</div>

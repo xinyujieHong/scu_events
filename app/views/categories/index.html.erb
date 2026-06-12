@@ -1,0 +1,19 @@
+<!-- app/views/categories/index.html.erb -->
+<div class="form-page">
+  <h1>Manage Categories</h1>
+  <%= link_to "+ New Category", new_category_path, class: "btn-primary" %>
+
+  <table class="data-table">
+    <tr><th>Name</th><th>Events</th><th>Actions</th></tr>
+    <% @categories.each do |cat| %>
+      <tr>
+        <td><%= cat.name %></td>
+        <td><%= cat.events.count %></td>
+        <td>
+          <%= link_to "Edit", edit_category_path(cat) %>
+          <%= link_to "Delete", cat, data: { turbo_method: :delete, turbo_confirm: "Delete #{cat.name}?" } %>
+        </td>
+      </tr>
+    <% end %>
+  </table>
+</div>

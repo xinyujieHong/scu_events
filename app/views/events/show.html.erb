@@ -1,0 +1,112 @@
+<!-- app/views/events/show.html.erb -->
+<div class="event-show">
+  <div class="event-show-header">
+    <span class="category-badge"><%= @event.category&.name || "General" %></span>
+    <h1><%= @event.title %></h1>
+    <p class="event-meta">
+      📅 <%= @event.start_time.strftime("%A, %B %d, %Y at %l:%M %p") %>
+      <% if @event.end_time %>
+        – <%= @event.end_time.strftime("%l:%M %p") %>
+      <% end %>
+      <br>
+      📍 <%= @event.location %><br>
+      👤 Hosted by <%= link_to @event.user.name, user_path(@event.user) %>
+    </p>
+
+    <% if current_user == @event.user || current_user&.admin? %>
+      <div class="event-actions">
+        <%= link_to "Edit", edit_event_path(@event), class: "btn-secondary" %>
+          <%= button_to "Delete", delete_event_path(@event), method: :post, data: { confirm: "Are you sure?" }, class: "btn-danger" %>
+      </div>
+    <% end %>
+  </div>
+
+  <div class="event-show-body">
+    <div class="event-description">
+      <h3>About this event</h3>
+      <p><%= @event.description %></p>
+    </div>
+
+    <div class="event-sidebar">
+      <!-- Registration -->
+      <div class="sidebar-box">
+        <h3>Attendance</h3>
+        <p>
+          <strong><%= @event.registrations.count %></strong> going
+          <% if @event.capacity %>
+            / <%= @event.capacity %> spots
+            <% if @event.spots_left %>
+              (<%= @event.spots_left %> left)
+            <% end %>
+          <% end %>
+        </p>
+
+        <% if logged_in? %>
+          <% if @registration %>
+            <%= link_to "Cancel Registration",
+                  event_registration_path(@event, @registration),
+                  data: { turbo_method: :delete, turbo_confirm: "Cancel your registration?" },
+                  class: "btn-danger" %>
+          <% elsif @event.full? %>
+            <button class="btn-disabled" disabled>Event Full</button>
+          <% elsif current_user != @event.user %>
+            <%= button_to "Register for Event",
+                  event_registrations_path(@event),
+                  method: :post,
+                  class: "btn-primary" %>
+          <% end %>
+        <% else %>
+          <%= link_to "Log in to Register", login_path, class: "btn-primary" %>
+        <% end %>
+      </div>
+
+      <!-- Attendees -->
+      <% if @event.attendees.any? %>
+        <div class="sidebar-box">
+          <h3>Who's Going (<%= @event.attendees.count %>)</h3>
+          <ul class="attendee-list">
+            <% @event.attendees.first(5).each do |user| %>
+              <li><%= link_to user.name, user_path(user) %></li>
+            <% end %>
+            <% if @event.attendees.count > 5 %>
+              <li>+ <%= @event.attendees.count - 5 %> more</li>
+            <% end %>
+          </ul>
+        </div>
+      <% end %>
+    </div>
+  </div>
+
+  <!-- Comments -->
+  <div class="comments-section">
+    <h3>Comments (<%= @comments.count %>)</h3>
+
+    <% if logged_in? %>
+      <%= form_with model: [@event, @comment], local: true, class: "comment-form" do |f| %>
+        <%= f.text_area :body, placeholder: "Leave a comment...", rows: 3 %>
+        <% if @comment.errors.any? %>
+          <p class="error"><%= @comment.errors.full_messages.first %></p>
+        <% end %>
+        <%= f.submit "Post Comment", class: "btn-primary" %>
+      <% end %>
+    <% else %>
+      <p><%= link_to "Log in", login_path %> to leave a comment.</p>
+    <% end %>
+
+    <% @comments.each do |comment| %>
+      <div class="comment">
+        <div class="comment-header">
+          <strong><%= link_to comment.user.name, user_path(comment.user) %></strong>
+          <span class="comment-date"><%= comment.created_at.strftime("%b %d at %l:%M %p") %></span>
+          <% if current_user == comment.user || current_user&.admin? %>
+            <%= link_to "delete",
+                  event_comment_path(@event, comment),
+                  data: { turbo_method: :delete, turbo_confirm: "Delete this comment?" },
+                  class: "comment-delete" %>
+          <% end %>
+        </div>
+        <p><%= comment.body %></p>
+      </div>
+    <% end %>
+  </div>
+</div>

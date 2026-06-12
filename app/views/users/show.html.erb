@@ -1,0 +1,39 @@
+<!-- app/views/users/show.html.erb -->
+<div class="profile-page">
+  <div class="profile-header">
+    <h1><%= @user.name %></h1>
+    <p class="email"><%= @user.email %></p>
+    <% if @user.admin? %><span class="badge-admin">Admin</span><% end %>
+  </div>
+
+  <div class="profile-body">
+    <div class="profile-section">
+      <h2>Events I'm Attending (<%= @registered_events.count %>)</h2>
+      <% if @registered_events.empty? %>
+        <p class="empty-state">No upcoming registrations.</p>
+      <% else %>
+        <% @registered_events.each do |event| %>
+          <div class="event-list-item">
+            <%= link_to event.title, event %>
+            <span class="event-date"><%= event.start_time.strftime("%b %d") %></span>
+          </div>
+        <% end %>
+      <% end %>
+    </div>
+
+    <div class="profile-section">
+      <h2>Events I'm Hosting (<%= @created_events.count %>)</h2>
+      <% if @created_events.empty? %>
+        <p class="empty-state">No upcoming events hosted.</p>
+      <% else %>
+        <% @created_events.each do |event| %>
+          <div class="event-list-item">
+            <%= link_to event.title, event %>
+            <span class="event-date"><%= event.start_time.strftime("%b %d") %></span>
+            <%= link_to "edit", edit_event_path(event), class: "edit-link" %>
+          </div>
+        <% end %>
+      <% end %>
+    </div>
+  </div>
+</div>
