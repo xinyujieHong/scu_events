@@ -1,9 +1,14 @@
 source "https://rubygems.org"
 
-ruby "3.3.7"
 
-gem "rails", "~> 7.1.0"
-gem "sqlite3", "~> 1.4"
+gem "rails", "~> 8.0.0"
+group :development, :test do
+  gem "sqlite3", ">= 2.1"
+end
+
+group :production do
+  gem "pg"
+end
 gem "puma", ">= 5.0"
 gem "importmap-rails"
 gem "turbo-rails"
